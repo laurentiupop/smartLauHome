@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>House desk</title>
+  <style>
+    :root {
+      --paper: #f6e7d6;
+      --ink: #3c2416;
+      --muted: #8a5a3c;
+      --card: #fff6ec;
+      --line: #e4c3a4;
+      --copper: #c65a24;
+      --copper-deep: #7a3b1e;
+      --copper-ink: #fff6ec;
+      --track: #edd9c6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.45 "Avenir Next", "Segoe UI", sans-serif;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-end;
+      padding: 28px 32px 18px;
+      background: var(--copper-deep);
+      color: var(--copper-ink);
+    }
+    header p, header .seen { color: #f0d2b4; }
+    h1 { margin: 0; font-size: 28px; font-weight: 650; letter-spacing: -0.03em; }
+    h2 { margin: 0 0 12px; font-size: 16px; font-weight: 650; }
+    p { margin: 4px 0 0; color: var(--muted); }
+    main { padding: 24px 32px 48px; max-width: 1180px; }
+    .layout { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 22px; }
+    section { margin-bottom: 22px; }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    article, .panel, form {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .kind { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .seen { color: var(--muted); font-size: 12px; }
+    .prop { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-top: 8px; }
+    .prop span { font-variant-numeric: tabular-nums; }
+    button, input, select {
+      font: inherit;
+      color: inherit;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    button { cursor: pointer; }
+    button[aria-pressed="true"] { background: var(--copper-deep); color: var(--copper-ink); border-color: var(--copper-deep); }
+    button.primary { background: var(--copper); color: var(--copper-ink); border-color: var(--copper); }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .gauge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 160px;
+      max-width: 280px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 22px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      border-radius: 0;
+      cursor: grab;
+    }
+    input[type="range"]:focus { outline: none; }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--copper) var(--pct), var(--track) var(--pct));
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      margin-top: -5px;
+      border-radius: 50%;
+      background: #fff4e8;
+      border: 2px solid var(--copper-deep);
+      box-shadow: 0 1px 2px rgba(60, 28, 12, 0.35);
+      cursor: grab;
+    }
+    input[type="range"]:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 4px rgba(198, 90, 36, 0.35);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--copper) var(--pct), var(--track) var(--pct));
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff4e8;
+      border: 2px solid var(--copper-deep);
+      cursor: grab;
+    }
+    button.readout {
+      border: none;
+      background: transparent;
+      padding: 0;
+      min-width: 2.2ch;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--copper-deep);
+      cursor: text;
+    }
+    input.readout-edit {
+      width: 4.2em;
+      border: none;
+      border-bottom: 2px solid var(--copper);
+      border-radius: 0;
+      background: transparent;
+      padding: 0 0 1px;
+      font-weight: 700;
+      color: var(--copper-deep);
+    }
+    input.readout-edit:focus { outline: none; }
+    .rule { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+    .rule:first-of-type { border-top: 0; }
+    .rule p { margin: 0; }
+    .rule strong { display: block; }
+    label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #activity li { margin: 4px 0; }
+    #status { min-height: 1.2em; color: var(--copper); }
+    .clock { text-align: right; }
+    .clock strong { display: block; font-size: 28px; font-variant-numeric: tabular-nums; }
+    @media (max-width: 860px) {
+      header, main { padding-left: 16px; padding-right: 16px; }
+      .layout, .cards, .split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>House desk</h1>
+      <p>Devices in this house, and the rules that run them.</p>
+    </div>
+    <div class="clock">
+      <strong id="clock">--:--</strong>
+      <span class="seen">house clock</span>
+    </div>
+  </header>
+  <main>
+    <p id="status"></p>
+    <div class="layout">
+      <section>
+        <h2>Devices</h2>
+        <div class="cards" id="devices"></div>
+      </section>
+      <div>
+        <section class="panel">
+          <h2>Automations</h2>
+          <div id="rules"></div>
+        </section>
+        <section>
+          <h2>Activity</h2>
+          <ul id="activity"></ul>
+        </section>
+      </div>
+    </div>
+    <section>
+      <h2>New automation</h2>
+      <form id="rule-form">
+        <label>Name <input name="name" required placeholder="Evening lights"></label>
+        <div class="split">
+          <label>At time <input name="at" type="time"></label>
+          <label>When device
+            <select name="whenDevice" id="when-device"></select>
+          </label>
+        </div>
+        <div class="split">
+          <label>Property <input name="whenKey" placeholder="motion"></label>
+          <label>Is
+            <select name="op">
+              <option value="eq">equal to</option>
+              <option value="gt">greater than</option>
+              <option value="lt">less than</option>
+            </select>
+          </label>
+        </div>
+        <label>Value <input name="whenValue" placeholder="true"></label>
+        <div class="split">
+          <label>Then device <select name="thenDevice" id="then-device"></select></label>
+          <label>Set property <input name="thenKey" required placeholder="power"></label>
+        </div>
+        <label>To <input name="thenValue" required placeholder="on"></label>
+        <button class="primary" type="submit">Save rule</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Pretend the clock</h2>
+      <p>Use this to try a timed rule, such as evening lights at 19:00, without waiting.</p>
+      <div class="row">
+        <input id="pretend" type="time" value="19:00">
+        <button type="button" id="apply-time">Set house clock</button>
+      </div>
+      <p>A device can also check in itself:</p>
+      <p><code>curl -s -X POST http://127.0.0.1:8091/api/apply -H 'Content-Type: application/json' -d '{"deviceId":"hall-motion","key":"motion","value":"true"}'</code></p>
+    </section>
+  </main>
+  <script>
+    const status = document.getElementById("status");
+    let chain = Promise.resolve();
+    let deviceKey = "";
+    const drawn = { clock: "", devices: "", rules: "", activity: "" };
+
+    function esc(value) {
+      return String(value).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function hhmm(minute) {
+      const hours = Math.floor(minute / 60) % 24;
+      const mins = minute % 60;
+      return String(hours).padStart(2, "0") + ":" + String(mins).padStart(2, "0");
+    }
+
+    function seen(ts) {
+      if (!ts) return "no contact yet";
+      const delta = Math.floor(Date.now() / 1000 - ts);
+      if (delta < 60) return "contact just now";
+      if (delta < 3600) return "contact " + Math.floor(delta / 60) + "m ago";
+      return "contact " + Math.floor(delta / 3600) + "h ago";
+    }
+
+    function fillSelect(select, devices) {
+      const current = select.value;
+      select.innerHTML = devices.map((device) =>
+        `<option value="${esc(device.id)}">${esc(device.name)}</option>`).join("");
+      if (current) select.value = current;
+    }
+
+    function control(device, key, value) {
+      if (value === "on" || value === "off") {
+        return `<div class="row">
+          <button type="button" aria-pressed="${value === "on"}" data-id="${esc(device.id)}" data-key="${esc(key)}" data-value="on">On</button>
+          <button type="button" aria-pressed="${value === "off"}" data-id="${esc(device.id)}" data-key="${esc(key)}" data-value="off">Off</button>
+        </div>`;
+      }
+      if (value === "true" || value === "false") {
+        const on = key === "locked" ? "Locked" : key === "motion" ? "Motion" : "Yes";
+        const off = key === "locked" ? "Unlocked" : key === "motion" ? "Clear" : "No";
+        return `<div class="row">
+          <button type="button" aria-pressed="${value === "true"}" data-id="${esc(device.id)}" data-key="${esc(key)}" data-value="true">${on}</button>
+          <button type="button" aria-pressed="${value === "false"}" data-id="${esc(device.id)}" data-key="${esc(key)}" data-value="false">${off}</button>
+        </div>`;
+      }
+      if (/^-?\d+(\.\d+)?$/.test(value)) return gauge(device, key, value);
+      return `<div class="row">
+        <input data-field="${esc(device.id)}:${esc(key)}" value="${esc(value)}">
+        <button type="button" data-set="${esc(device.id)}" data-key="${esc(key)}">Set</button>
+      </div>`;
+    }
+
+    function scale(key, value) {
+      const number = Number(value);
+      const spec = key === "brightness"
+        ? { min: 0, max: 100, step: 1 }
+        : (key === "temperature" || key === "setpoint")
+          ? { min: 10, max: 32, step: 1 }
+          : { min: Math.min(0, Math.floor(number)), max: Math.max(100, Math.ceil(number)), step: Number.isInteger(number) ? 1 : 0.1 };
+      if (number < spec.min) spec.min = Math.floor(number);
+      if (number > spec.max) spec.max = Math.ceil(number);
+      const span = spec.max - spec.min;
+      spec.pct = span === 0 ? "0%" : ((number - spec.min) / span * 100) + "%";
+      return spec;
+    }
+
+    function gauge(device, key, value) {
+      const spec = scale(key, value);
+      const token = esc(device.id) + ":" + esc(key);
+      return `<div class="gauge">
+        <input type="range" min="${spec.min}" max="${spec.max}" step="${spec.step}" value="${esc(value)}" style="--pct:${spec.pct}" data-range="${token}" aria-label="${esc(key)}">
+        <button type="button" class="readout" data-edit="${token}" aria-label="Edit ${esc(key)}">${esc(value)}</button>
+      </div>`;
+    }
+
+    function fieldParts(token) {
+      const sep = token.indexOf(":");
+      return [token.slice(0, sep), token.slice(sep + 1)];
+    }
+
+    function openReadout(button) {
+      const current = button.textContent.trim();
+      const field = document.createElement("input");
+      field.className = "readout-edit";
+      field.value = current;
+      field.setAttribute("aria-label", button.getAttribute("aria-label") || "Value");
+      field.inputMode = "decimal";
+      button.replaceWith(field);
+      field.focus();
+      field.select();
+      let done = false;
+      const finish = (commit) => {
+        if (done) return;
+        done = true;
+        const next = field.value.trim();
+        if (!commit || next === "" || next === current) {
+          const restored = document.createElement("button");
+          restored.type = "button";
+          restored.className = "readout";
+          restored.dataset.edit = button.dataset.edit;
+          restored.textContent = current;
+          restored.setAttribute("aria-label", field.getAttribute("aria-label"));
+          if (field.isConnected) field.replaceWith(restored);
+          return;
+        }
+        if (field.isConnected) field.remove();
+        drawn.devices = "";
+        const [deviceId, key] = fieldParts(button.dataset.edit);
+        send("/api/apply", { deviceId, key, value: next })
+          .catch((err) => { status.textContent = err.message; });
+      };
+      field.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          finish(true);
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          finish(false);
+        }
+      });
+      field.addEventListener("blur", () => finish(true));
+    }
+
+    function render(house) {
+      const clock = hhmm(house.minuteOfDay || 0);
+      if (clock !== drawn.clock) {
+        document.getElementById("clock").textContent = clock;
+        drawn.clock = clock;
+      }
+      const editing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#devices input");
+      const key = house.devices.map((device) => device.id).join(",");
+      if (key !== deviceKey) {
+        deviceKey = key;
+        fillSelect(document.getElementById("when-device"), house.devices);
+        fillSelect(document.getElementById("then-device"), house.devices);
+      }
+      const devicesHtml = house.devices.map((device) => {
+        const props = Object.entries(device.props || {}).map(([prop, value]) =>
+          `<div class="prop"><span>${esc(prop)}</span>${control(device, prop, value)}</div>`).join("");
+        return `<article>
+          <div class="kind">${esc(device.kind)}</div>
+          <strong>${esc(device.name)}</strong>
+          <div class="seen">${esc(seen(device.lastSeen))}</div>
+          ${props}
+        </article>`;
+      }).join("");
+      if (!editing && devicesHtml !== drawn.devices) {
+        document.getElementById("devices").innerHTML = devicesHtml;
+        drawn.devices = devicesHtml;
+      }
+
+      const rules = house.automations || [];
+      const rulesHtml = rules.length ? rules.map((rule) => {
+        const when = [];
+        if (rule.atMinute >= 0) when.push("at " + hhmm(rule.atMinute));
+        (rule.when || []).forEach((item) => when.push(`${item.deviceId} ${item.key} ${item.op} ${item.value}`));
+        const then = (rule.actions || []).map((item) => `${item.deviceId} ${item.key} = ${item.value}`);
+        return `<div class="rule">
+          <input type="checkbox" data-enable="${esc(rule.id)}" ${rule.enabled ? "checked" : ""} aria-label="Enable ${esc(rule.name)}">
+          <div>
+            <strong>${esc(rule.name)}</strong>
+            <p>When ${esc(when.join(" and ") || "the clock matches")}. Then ${esc(then.join(", "))}.</p>
+          </div>
+          <button type="button" data-delete="${esc(rule.id)}">Delete</button>
+        </div>`;
+      }).join("") : "<p>No rules yet.</p>";
+      if (rulesHtml !== drawn.rules) {
+        document.getElementById("rules").innerHTML = rulesHtml;
+        drawn.rules = rulesHtml;
+      }
+
+      const events = (house.events || []).slice().reverse();
+      const activityHtml = events.length
+        ? events.map((event) => `<li>${esc(event)}</li>`).join("")
+        : "<li>Nothing has run yet.</li>";
+      if (activityHtml !== drawn.activity) {
+        document.getElementById("activity").innerHTML = activityHtml;
+        drawn.activity = activityHtml;
+      }
+    }
+
+    function send(url, body) {
+      const run = chain.then(async () => {
+        status.textContent = "";
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Request failed");
+        render(payload);
+      });
+      chain = run.catch(() => {});
+      return run;
+    }
+
+    function load() {
+      chain = chain.then(async () => {
+        const response = await fetch("/api/house");
+        render(await response.json());
+      }).catch(() => {
+        status.textContent = "Can't reach the house hub.";
+      });
+    }
+
+    document.body.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.edit) {
+        openReadout(button);
+        return;
+      }
+      if (button.dataset.value) {
+        send("/api/apply", { deviceId: button.dataset.id, key: button.dataset.key, value: button.dataset.value })
+          .catch((err) => { status.textContent = err.message; });
+      }
+      if (button.dataset.set) {
+        const input = document.querySelector(`[data-field="${button.dataset.set}:${button.dataset.key}"]`);
+        send("/api/apply", { deviceId: button.dataset.set, key: button.dataset.key, value: input.value })
+          .catch((err) => { status.textContent = err.message; });
+      }
+      if (button.dataset.delete) {
+        send("/api/automations/delete", { id: button.dataset.delete })
+          .catch((err) => { status.textContent = err.message; });
+      }
+    });
+
+    document.body.addEventListener("input", (event) => {
+      const range = event.target;
+      if (!range.dataset || !range.dataset.range) return;
+      const span = Number(range.max) - Number(range.min);
+      const pct = span === 0 ? "0%" : ((Number(range.value) - Number(range.min)) / span * 100) + "%";
+      range.style.setProperty("--pct", pct);
+      const readout = range.parentElement.querySelector(".readout");
+      if (readout) readout.textContent = range.value;
+    });
+
+    document.body.addEventListener("change", (event) => {
+      const box = event.target;
+      if (!box.dataset) return;
+      if (box.dataset.range) {
+        const [deviceId, key] = fieldParts(box.dataset.range);
+        send("/api/apply", { deviceId, key, value: box.value })
+          .catch((err) => { status.textContent = err.message; });
+        return;
+      }
+      if (!box.dataset.enable) return;
+      send("/api/automations/enabled", { id: box.dataset.enable, enabled: box.checked })
+        .catch((err) => { status.textContent = err.message; });
+    });
+
+    document.getElementById("rule-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(event.target);
+      const time = data.get("at");
+      let atMinute = -1;
+      if (time) {
+        const parts = String(time).split(":");
+        atMinute = Number(parts[0]) * 60 + Number(parts[1]);
+      }
+      const when = [];
+      const whenValue = String(data.get("whenValue") || "").trim();
+      const whenKey = String(data.get("whenKey") || "").trim();
+      if (whenValue && whenKey) {
+        when.push({
+          deviceId: data.get("whenDevice"),
+          key: whenKey,
+          op: data.get("op"),
+          value: whenValue
+        });
+      }
+      send("/api/automations", {
+        name: data.get("name"),
+        atMinute,
+        when,
+        actions: [{
+          deviceId: data.get("thenDevice"),
+          key: String(data.get("thenKey")).trim(),
+          value: String(data.get("thenValue")).trim()
+        }]
+      }).then(() => event.target.reset()).catch((err) => { status.textContent = err.message; });
+    });
+
+    document.getElementById("apply-time").addEventListener("click", () => {
+      const parts = document.getElementById("pretend").value.split(":");
+      if (parts.length < 2) return;
+      send("/api/clock", { minuteOfDay: Number(parts[0]) * 60 + Number(parts[1]) })
+        .catch((err) => { status.textContent = err.message; });
+    });
+
+    load();
+    setInterval(load, 3000);
+  </script>
+</body>
+</html>
